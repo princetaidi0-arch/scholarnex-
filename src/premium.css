@@ -138,6 +138,29 @@
   font-size: 13px;
 }
 
+.admin-dedicated-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 39px;
+  padding: 0 10px;
+  color: #bac5d3;
+  border-radius: 6px;
+  font-size: 10px;
+}
+
+.admin-dedicated-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.admin-dedicated-link span {
+  width: 16px;
+  color: #d6ae5b;
+  text-align: center;
+  font-size: 13px;
+}
+
 .premium-sidebar-note {
   display: grid;
   gap: 6px;

@@ -54,6 +54,7 @@ function setAccount(account) {
   setCsrfToken(state.account?.csrfToken || "");
   signoutButton.hidden = !state.account;
   document.querySelector("#admin-nav").hidden = state.account?.role !== "admin";
+  document.querySelector("#admin-dedicated-link").hidden = state.account?.role !== "admin";
   document.querySelector("#sidebar-membership").textContent =
     state.account?.membership.status === "active" ? "Premium plan" : "Free plan";
   document.querySelector("#sidebar-quota").textContent = state.account

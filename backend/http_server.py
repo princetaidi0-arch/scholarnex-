@@ -250,6 +250,8 @@ class ScholarSyncHandler(BaseHTTPRequestHandler):
             relative = "index.html"
         elif decoded_path == "/premium.html":
             relative = "premium.html"
+        elif decoded_path == "/admin.html":
+            relative = "admin.html"
         elif decoded_path.startswith("/src/"):
             relative = decoded_path.lstrip("/")
             if Path(relative).suffix.lower() not in (".js", ".css"):

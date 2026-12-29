@@ -249,3 +249,51 @@ class ServiceTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=5)
+
+    def test_http_admin_dashboard_uses_role_protected_backend_apis(self):
+        server = create_server("127.0.0.1", 0, self.config, load_catalog())
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            base_url = "http://127.0.0.1:" + str(server.server_address[1])
+            with connection_scope(self.database_path) as connection:
+                auth_service.bootstrap_admin(
+                    connection,
+                    "dashboard-admin@example.edu",
+                    "admin-dashboard-password-123",
+                )
+
+            opener = build_opener(HTTPCookieProcessor(CookieJar()))
+            login_body = json.dumps(
+                {
+                    "email": "dashboard-admin@example.edu",
+                    "password": "admin-dashboard-password-123",
+                }
+            ).encode("utf-8")
+            login = Request(
+                base_url + "/api/auth/login",
+                data=login_body,
+                headers={"Content-Type": "application/json", "Origin": base_url},
+                method="POST",
+            )
+            with opener.open(login) as response:
+                account = json.loads(response.read().decode("utf-8"))
+            self.assertEqual(account["role"], "admin")
+
+            with opener.open(base_url + "/api/admin/summary") as response:
+                summary = json.loads(response.read().decode("utf-8"))
+            self.assertIn("verifiedRevenueKobo", summary)
+            self.assertIn("activeSubscriptions", summary)
+
+            unauthorized = build_opener()
+            denied = Request(base_url + "/api/admin/summary")
+            try:
+                unauthorized.open(denied)
+            except Exception as error:
+                self.assertIn("401", str(error))
+            else:
+                self.fail("Anonymous admin API access unexpectedly succeeded.")
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
