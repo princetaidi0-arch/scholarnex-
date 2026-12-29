@@ -1,0 +1,1 @@
+"""ScholarSync application backend."""
