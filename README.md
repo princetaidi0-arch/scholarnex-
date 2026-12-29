@@ -12,7 +12,7 @@ Copy-Item .env.example .env
 python server.py
 ```
 
-Open <http://127.0.0.1:4173/> for the source library or <http://127.0.0.1:4173/premium.html> for student services. The same-origin Python server provides the account and API functionality; `python -m http.server` is not sufficient for premium features.
+Open <http://127.0.0.1:4173/> for the source library. The same-origin Python server also provides the backend APIs; `python -m http.server` is not sufficient for backend features.
 
 The application uses SQLite at `data/scholarsync.sqlite3` by default. Keep `.env` and the database out of source control. Set `DATABASE_PATH` to use another location.
 
@@ -23,20 +23,20 @@ The application uses SQLite at `data/scholarsync.sqlite3` by default. Keep `.env
 - `AI_FREE_DAILY_LIMIT` / `AI_PREMIUM_DAILY_LIMIT`: server-enforced per-account daily quotas; defaults are 5 and 50.
 - `SITE_URL`: public application origin used to construct Paystack's return URL. It defaults to `http://127.0.0.1:4173` for local work. Production must use HTTPS.
 
-Create an administrator using the hidden password prompt:
+Create an administrator account using the hidden password prompt:
 
 ```powershell
 python server.py --create-admin
 ```
 
-The command creates a new administrator or promotes the matching existing account and sets the password entered at the prompt. Keep administrator credentials private.
+The command creates a new administrator or promotes the matching existing account and sets the password entered at the prompt. Keep administrator credentials private. The removed browser admin workspace does not replace a direct API or future replacement UI.
 
 ## Paystack setup
 
 1. Configure the merchant account for Nigerian NGN payments and add a test secret key to the server environment.
 2. Set `SITE_URL` to the origin users actually access, then restart the server.
 3. Configure the Paystack webhook URL as `https://your-domain.example/api/paystack/webhook` in production (or the equivalent reachable test endpoint).
-4. Paystack's `charge.success` webhook and the student return flow both verify the transaction with Paystack server-to-server. Only a verified ₦5,000 NGN payment owned by the initiating account activates a three-calendar-month membership.
+4. Paystack's `charge.success` webhook and server-side verification flow confirm transactions. Only a verified ₦5,000 NGN payment owned by the initiating account activates a three-calendar-month membership.
 
 There are no recurring charges. Renewal while active extends the existing expiry; an expired plan restarts from the next successful verification. Without merchant credentials, checkout and payment activation cannot be tested end to end.
 
@@ -48,13 +48,13 @@ ScholarSync records payment references, Paystack transaction identifiers, signed
 
 ## Source-grounded AI
 
-The course catalog and original source-library UI remain available at `/`. The backend RAG index is separate from the catalog: use the administrator dashboard to upload text-readable copies of sources marked verified, or index local files from the saved audit:
+The course catalog and original source-library UI remain available at `/`. The backend RAG index is separate from the catalog. Index local files from the saved audit:
 
 ```powershell
 python tools/index_verified_materials.py --audit "PATH_TO_download_audit.json"
 ```
 
-The indexer only processes locally verified files. PDF, DOCX, PPTX, HTML, TXT, Markdown, and CSV text can be extracted; scanned/image-only files require OCR and are skipped as unreadable. The admin upload accepts those same supported formats. Do not index material unless you have permission to use it.
+The indexer only processes locally verified files. PDF, DOCX, PPTX, HTML, TXT, Markdown, and CSV text can be extracted; scanned/image-only files require OCR and are skipped as unreadable. Do not index material unless you have permission to use it.
 
 ## Existing source inventory
 

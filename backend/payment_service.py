@@ -107,7 +107,7 @@ def initialize_premium_payment(connection, config, user):
     payment = connection.execute(
         "SELECT * FROM payments WHERE id = ?", (payment_id,)
     ).fetchone()
-    callback_url = config.site_url + "/premium.html?payment=callback"
+    callback_url = config.site_url + "/?payment=callback"
     try:
         result = initialize_transaction(config, payment, user, callback_url)
         authorization_url = result.get("authorization_url") if isinstance(result, dict) else None

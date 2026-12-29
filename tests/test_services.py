@@ -209,7 +209,7 @@ class ServiceTests(unittest.TestCase):
 
         self.assertEqual(
             initialize_transaction.call_args.args[3],
-            "http://127.0.0.1:4173/premium.html?payment=callback",
+            "http://127.0.0.1:4173/?payment=callback",
         )
         self.assertTrue(result["authorizationUrl"].startswith("https://checkout.paystack.com/"))
 
